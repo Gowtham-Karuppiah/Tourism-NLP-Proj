@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { HomeComponent } from './pages/home.component';
+import { HomeComponent } from './pages/HomePage/home.component';
 import { PlaceholderComponent } from './pages/placeholder.component';
 
 export const routes: Routes = [

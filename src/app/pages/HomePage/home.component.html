@@ -1,0 +1,330 @@
+<div class="w-full">
+    <!-- Hero Section -->
+    <section class="relative w-full h-screen overflow-hidden flex items-center justify-center" style="background: url('hero_bg.jpeg') center/cover no-repeat;">
+    <!-- Dark overlay for better text visibility -->
+    <div class="absolute inset-0 bg-black/30"></div>
+
+    <!-- Hero content with glass morphism -->
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center backdrop-blur-md bg-white/10 border border-white/20 rounded-3xl py-12 px-6 sm:px-8 lg:px-12 shadow-lg">
+        <!-- Main heading -->
+        <h1 class="text-5xl sm:text-6xl md:text-7xl font-bold text-white mb-6 leading-tight animate-fade-in">
+        Explore the World
+        <span class="block text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 to-pink-200">with Us</span>
+        </h1>
+
+        <!-- Subheading -->
+        <p class="text-xl sm:text-2xl text-white text-opacity-90 mb-8 animate-slide-up">
+        National • International • Local Adventures
+        </p>
+
+        <!-- Description -->
+        <p class="text-lg sm:text-xl text-white text-opacity-80 mb-12 max-w-2xl mx-auto">
+        Discover breathtaking destinations, create unforgettable memories, and experience the world like never before.
+        </p>
+
+        <!-- CTA Buttons -->
+    <div class="flex flex-col sm:flex-row gap-4 justify-center animate-slide-up" style="animation-delay: 0.2s;">
+        <button routerLink="/packages" class="btn btn-primary px-8 py-4 text-lg hover-lift">
+            Explore Packages
+        </button>
+        <button class="btn btn-secondary px-8 py-4 text-lg hover-lift">
+            Plan Your Trip
+        </button>
+        </div>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+        </svg>
+    </div>
+    </section>
+
+
+    <section class="py-24 px-4 sm:px-6 lg:px-8 bg-gradient-to-tr from-violet-300 via-red-300 to-pink-300">
+      <div class="max-w-7xl mx-auto">
+        <!-- Section Header -->
+        <div class="text-center mb-16">
+          <h2 class="text-4xl sm:text-5xl font-bold text-gray-900 mb-4 animate-slide-down">
+            Popular Destinations
+          </h2>
+          <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+            Discover the world's most sought-after travel destinations
+          </p>
+        </div>
+
+        <!-- Carousel Container -->
+        <div class="relative">
+          <swiper-container 
+            #swiperContainer
+            init="false"
+            class="w-full destination-swiper"
+          >
+            <swiper-slide *ngFor="let destination of destinations" class="h-auto">
+              <div class="group cursor-pointer h-full px-2">
+                <div class="relative rounded-2xl overflow-hidden h-80 glass backdrop-blur-lg border border-white border-opacity-20 transition-all duration-300 hover:shadow-glass-lg">
+                  <!-- Image -->
+                  <div class="absolute inset-0 bg-cover bg-center"
+                       [style.background-image]="'url(' + destination.image + ')'">
+                    <div class="absolute inset-0 bg-black bg-opacity-20 group-hover:bg-opacity-30 transition-all duration-300"></div>
+                  </div>
+
+                  <!-- Content -->
+                  <div class="relative h-full flex flex-col justify-end p-6 text-white">
+                    <h3 class="text-2xl font-bold mb-2">{{ destination.name }}</h3>
+                    <p class="text-white text-opacity-90 mb-4">{{ destination.tagline }}</p>
+
+                    <!-- Rating -->
+                    <div class="flex items-center gap-2">
+                      <div class="flex gap-1">
+                        <span *ngFor="let i of [1,2,3,4,5]" 
+                              [ngClass]="i <= destination.rating ? 'text-yellow-300' : 'text-gray-400'">
+                          ★
+                        </span>
+                      </div>
+                      <span class="text-sm text-white text-opacity-80">({{ destination.reviews }} reviews)</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </swiper-slide>
+          </swiper-container>
+
+          <!-- Navigation Buttons -->
+          <button (click)="prevSlide()" 
+                  class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-6 lg:-translate-x-12 z-10 w-12 h-12 bg-white shadow-lg rounded-full flex items-center justify-center text-primary-600 hover:shadow-glass-lg transition-all hover:scale-110">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+            </svg>
+          </button>
+
+          <button (click)="nextSlide()" 
+                  class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-6 lg:translate-x-12 z-10 w-12 h-12 bg-white shadow-lg rounded-full flex items-center justify-center text-primary-600 hover:shadow-glass-lg transition-all hover:scale-110">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Dots -->
+        <div class="flex justify-center gap-2 mt-8">
+          <button *ngFor="let i of [0,1,2,3,4,5]; let idx = index"
+                  (click)="goToSlide(idx)"
+                  [ngClass]="idx === activeSlide_destination ? 'w-8 bg-primary-600' : 'w-3 bg-gray-300'"
+                  class="h-3 rounded-full transition-all duration-300"></button>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="py-24 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-blue-300 via-green-300 to-orange-300">
+      <div class="max-w-7xl mx-auto">
+        <!-- Section Header -->
+        <div class="text-center mb-20">
+          <h2 class="text-4xl sm:text-5xl font-bold text-gray-900 mb-4 animate-slide-down">
+            Tour Categories
+          </h2>
+          <p class="text-xl text-gray-600 max-w-2xl mx-auto animate-slide-up">
+            Choose from our carefully curated selection of international, national, and local adventure packages
+          </p>
+        </div>
+
+        <!-- Categories Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div *ngFor="let category of categories; let i = index" 
+               class="group card-hover">
+            <div class="relative rounded-2xl overflow-hidden h-80 glass backdrop-blur-lg border border-white border-opacity-20">
+              <!-- Background Image -->
+              <div class="absolute inset-0 bg-cover bg-center" 
+                   [style.background-image]="'url(/' + category.image + ')'">
+                <div class="absolute inset-0" [ngClass]="category.color" style="opacity: 0.3;"></div>
+              </div>
+
+              <!-- Content -->
+              <div class="relative h-full flex flex-col justify-end p-8 text-white">
+                <!-- Icon -->
+                
+
+                <!-- Text Content -->
+                <h3 class="text-2xl font-bold mb-2">{{ category.title }}</h3>
+                <p class="text-white text-opacity-90 mb-4 leading-relaxed">{{ category.description }}</p>
+
+                <!-- Price/Duration -->
+                <div class="flex items-center justify-between pt-4 border-t border-white border-opacity-20">
+                  <span class="text-lg font-semibold">{{ category.price }}</span>
+                  <button class="px-6 py-2 bg-white bg-opacity-20 hover:bg-opacity-40 rounded-full backdrop-blur-md transition-all font-semibold">
+                    Learn More →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+
+    <section class="py-24 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-red-400 via-violet-300 to-blue-400">
+      <div class="max-w-7xl mx-auto">
+        <!-- Section Header -->
+        <div class="text-center mb-20">
+          <h2 class="text-4xl sm:text-5xl font-bold text-gray-900 mb-4">
+            Why Choose TravelHub?
+          </h2>
+          <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+            We curate unforgettable experiences with premium services at every step of your journey
+          </p>
+        </div>
+
+        <!-- Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
+          <!-- Left: Text Content -->
+          <div class="space-y-8">
+            <div *ngFor="let exp of experiences; let i = index" 
+                 class="flex gap-4 stagger-item" [style.animation-delay]="(i * 0.1) + 's'">
+              <!-- Icon -->
+              <div class="flex-shrink-0 pt-1">
+                <div class="flex items-center justify-center h-14 w-14 rounded-full text-white shadow-lg">
+                  <img src="{{ exp.icon }}" alt="{{ exp.title }} Icon" class="w-14 h-14 rounded">
+                </div>
+              </div>
+
+              <!-- Text -->
+              <div class="flex-1">
+                <h3 class="text-lg font-bold text-gray-900 mb-2">{{ exp.title }}</h3>
+                <p class="text-gray-600 leading-relaxed text-sm">{{ exp.description }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Image Collage with Grid Layout -->
+          <div class="grid grid-cols-2 gap-6 auto-rows-max">
+            <!-- Top left - Medium image -->
+            <div class="col-span-1 row-span-2">
+              <div class="rounded-3xl overflow-hidden shadow-xl glass border border-white border-opacity-20 h-full">
+                <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=400&h=500&fit=crop" 
+                     alt="Travel planning" class="w-full h-full object-cover hover-scale">
+              </div>
+            </div>
+
+            <!-- Top right - Larger image -->
+            <div class="col-span-1">
+              <div class="rounded-3xl overflow-hidden shadow-2xl glass h-64">
+                <img src="switz.webp" 
+                     alt="Happy traveler" class="w-full h-full object-cover hover-scale">
+              </div>
+            </div>
+
+            <!-- Bottom right - Stats card and small image -->
+            <div class="col-span-1 flex flex-col gap-6">
+              <!-- Small image -->
+              <div class="rounded-2xl overflow-hidden shadow-lg glass h-32">
+                <img src="lake.jpeg" 
+                     alt="Travel destinations" class="w-full h-full object-cover hover-scale">
+              </div>
+
+              <!-- Stats card -->
+              <div class="bg-white rounded-2xl p-6 shadow-glass-lg glass border border-white border-opacity-20">
+                <div class="text-center">
+                  <div class="text-3xl font-bold text-primary-600 mb-1">50K+</div>
+                  <p class="text-gray-600 text-sm font-medium">Happy Travelers</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+
+    <section class="py-24 px-4 sm:px-6 lg:px-8 bg-gradient-to-tr from-purple-400 via-pink-300 to-blue-300">
+      <div class="max-w-7xl mx-auto">
+        <!-- Section Header -->
+        <div class="text-center mb-16">
+          <h2 class="text-4xl sm:text-5xl font-bold text-gray-900 mb-4">
+            What Our Travelers Say
+          </h2>
+          <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+            Real experiences from real people who've explored the world with TravelHub
+          </p>
+        </div>
+
+        <!-- Testimonials Carousel -->
+        <div class="relative">
+          <swiper-container 
+            #testimonialSwiper
+            init="false"
+            class="w-full testimonials-swiper"
+          >
+            <swiper-slide *ngFor="let testimonial of testimonials" class="h-auto">
+              <div class="h-full px-2">
+                <div class="h-full rounded-2xl glass backdrop-blur-lg border border-white border-opacity-20 p-8 flex flex-col justify-between hover:scale-105 hover:bg-white/15 transition-transform duration-300">
+                  <!-- Stars -->
+                  <div class="flex gap-1 mb-4">
+                    <span *ngFor="let i of [1,2,3,4,5]" 
+                          [ngClass]="i <= testimonial.rating ? 'text-yellow-400' : 'text-gray-300'"
+                          class="text-2xl">★</span>
+                  </div>
+
+                  <!-- Review Text -->
+                  <p class="text-gray-700 leading-relaxed mb-8 flex-grow italic">
+                    "{{ testimonial.review }}"
+                  </p>
+
+                  <!-- Author Info -->
+                  <div class="flex items-center gap-4 pt-6 border-t border-white border-opacity-20">
+                    <!-- Avatar -->
+                    <div class="flex-shrink-0">
+                      <img [src]="testimonial.image" 
+                           [alt]="testimonial.name"
+                           class="w-14 h-14 rounded-full object-cover border-2 border-primary-500">
+                    </div>
+
+                    <!-- Name & Location -->
+                    <div>
+                      <h4 class="font-bold text-gray-900">{{ testimonial.name }}</h4>
+                      <p class="text-sm text-gray-600">{{ testimonial.location }}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </swiper-slide>
+          </swiper-container>
+
+          <!-- Navigation Buttons -->
+          <button (click)="prevTestimonialSlide()" 
+                  class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-6 lg:-translate-x-12 z-10 w-12 h-12 bg-white shadow-lg rounded-full flex items-center justify-center text-primary-600 hover:shadow-glass-lg transition-all hover:scale-110">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+            </svg>
+          </button>
+
+          <button (click)="nextTestimonialSlide()" 
+                  class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-6 lg:translate-x-12 z-10 w-12 h-12 bg-white shadow-lg rounded-full flex items-center justify-center text-primary-600 hover:shadow-glass-lg transition-all hover:scale-110">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Dots -->
+        <div class="flex justify-center gap-2 mt-8">
+          <button *ngFor="let i of [0,1,2,3,4,5]; let idx = index"
+                  (click)="goToTestimonialSlide(idx)"
+                  [ngClass]="idx === activeSlide_testimonial ? 'w-8 bg-primary-600' : 'w-3 bg-gray-300'"
+                  class="h-3 rounded-full transition-all duration-300"></button>
+        </div>
+      </div>
+    </section>
+
+</div>
+
+
+
+
+
+
+
