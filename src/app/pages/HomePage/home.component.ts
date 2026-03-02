@@ -1,6 +1,7 @@
 import { Component, OnInit, ViewChild, CUSTOM_ELEMENTS_SCHEMA, AfterViewInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { register } from 'swiper/element/bundle';
+import { RouterModule } from '@angular/router';
 
 register();
 
@@ -43,7 +44,7 @@ interface Category {
   selector: 'app-home',
   standalone: true,
   templateUrl: './home.component.html',
-  imports:[CommonModule],
+  imports:[CommonModule , RouterModule],
   schemas: [CUSTOM_ELEMENTS_SCHEMA,],
   styleUrls: ['./home.component.css']
 })
