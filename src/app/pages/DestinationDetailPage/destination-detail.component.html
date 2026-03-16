@@ -1,0 +1,187 @@
+<div class="bg-gray-50 min-h-screen pb-12" *ngIf="destination && travelPackage">
+
+    <!-- Hero Section -->
+    <div class="relative w-full h-[50vh] min-h-[400px] overflow-hidden bg-gray-900">
+        <img [src]="travelPackage.image || destination.image" alt="Destination Image"
+            class="w-full h-full object-cover opacity-60">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+        <div class="absolute bottom-0 left-0 w-full px-4 sm:px-8 pb-10">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-end justify-between gap-6">
+                <div class="text-white">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span
+                            class="px-3 py-1 bg-blue-600 text-white text-sm font-semibold rounded-full">{{travelPackage.duration
+                            | uppercase}}</span>
+                        <span
+                            class="px-3 py-1 bg-white/20 backdrop-blur-md text-white text-sm font-semibold rounded-full">{{travelPackage.days}}
+                            Days</span>
+                    </div>
+                    <h1 class="text-4xl md:text-6xl font-extrabold mb-2">{{travelPackage.name}}</h1>
+                    <p class="text-xl md:text-2xl font-light text-gray-200">Explore {{destination.name}}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content Section -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 -mt-6 relative z-10">
+        <div class="flex flex-col lg:flex-row gap-8">
+
+            <!-- Left Column: Details -->
+            <div class="w-full lg:w-2/3 space-y-8">
+
+                <!-- Overview -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4 border-b border-gray-100 pb-4">Package Overview
+                    </h2>
+                    <p class="text-gray-700 leading-relaxed text-lg">{{destination.description}}</p>
+
+                    <div class="mt-6 flex flex-wrap gap-4">
+                        <div class="bg-blue-50 text-blue-700 px-4 py-3 rounded-xl flex-1 min-w-[150px]">
+                            <h4 class="text-xs font-bold uppercase tracking-wide opacity-80 mb-1">Destination</h4>
+                            <p class="font-bold text-lg">{{destination.name}}</p>
+                        </div>
+                        <div class="bg-purple-50 text-purple-700 px-4 py-3 rounded-xl flex-1 min-w-[150px]">
+                            <h4 class="text-xs font-bold uppercase tracking-wide opacity-80 mb-1">Rating</h4>
+                            <p class="font-bold text-lg flex items-center gap-1">{{destination.rating}}.0 ⭐ <span
+                                    class="text-sm font-normal opacity-70">({{destination.reviews}} reviews)</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Highlights & Inclusions -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8 grid md:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">⭐ Highlights</h3>
+                        <ul class="space-y-3">
+                            <li *ngFor="let item of travelPackage.highlights" class="flex gap-3 text-gray-700">
+                                <span class="text-blue-500 mt-0.5"><svg class="w-5 h-5" fill="none"
+                                        stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M5 13l4 4L19 7"></path>
+                                    </svg></span>
+                                {{item}}
+                            </li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">✅ Included</h3>
+                        <ul class="space-y-3">
+                            <li *ngFor="let item of travelPackage.included" class="flex gap-3 text-gray-700">
+                                <span class="text-green-500 mt-0.5"><svg class="w-5 h-5" fill="none"
+                                        stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg></span>
+                                {{item}}
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Itinerary -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6 border-b border-gray-100 pb-4">Day-by-Day Itinerary
+                    </h2>
+
+                    <div
+                        class="space-y-6 relative before:absolute before:inset-0 before:ml-4 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-blue-200 before:to-transparent">
+                        <div *ngFor="let day of itinerary; let i = index"
+                            class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+
+                            <!-- Icon -->
+                            <div
+                                class="flex items-center justify-center w-8 h-8 rounded-full border border-white bg-blue-500 text-white shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2">
+                                <span class="text-sm font-bold">{{day.day}}</span>
+                            </div>
+
+                            <!-- Card -->
+                            <div
+                                class="w-[calc(100%-3rem)] md:w-[calc(50%-2rem)] bg-gray-50 p-4 rounded-xl border border-gray-100 shadow-sm">
+                                <h4 class="font-bold text-gray-900 mb-2">{{day.title}}</h4>
+                                <ul class="space-y-1">
+                                    <li *ngFor="let act of day.activities"
+                                        class="text-sm text-gray-600 flex items-start gap-2">
+                                        <span class="text-blue-400">•</span> {{act}}
+                                    </li>
+                                </ul>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Location Map -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8"
+                    *ngIf="destination.mapEmbedUrl">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4 border-b border-gray-100 pb-4">Location</h2>
+                    <div class="rounded-xl overflow-hidden shadow border border-gray-200 h-96">
+                        <iframe class="w-full h-full" [src]="getSafeMapUrl(destination.mapEmbedUrl)" loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Column: Sidebar -->
+            <div class="w-full lg:w-1/3">
+                <div class="bg-white rounded-2xl shadow-xl border border-gray-100 p-6 sticky top-24">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-gray-500 font-medium">Starting from</span>
+                        <span class="text-xs font-bold text-green-600 bg-green-50 px-2 py-1 rounded">Best Price</span>
+                    </div>
+                    <div class="flex items-end gap-1 mb-6 pb-6 border-b border-gray-100">
+                        <span class="text-4xl font-extrabold text-blue-600">₹{{travelPackage.price}}</span>
+                        <span class="text-gray-500 mb-1">/ person</span>
+                    </div>
+
+                    <div class="space-y-4 mb-6">
+                        <div class="flex items-center gap-3 text-gray-700">
+                            <span class="p-2 bg-blue-50 rounded-lg text-blue-600"><svg class="w-5 h-5" fill="none"
+                                    stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
+                                    </path>
+                                </svg></span>
+                            <div>
+                                <p class="font-semibold">{{travelPackage.days}} Days Tour</p>
+                                <p class="text-xs text-gray-500">Flexible dates available</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 text-gray-700">
+                            <span class="p-2 bg-blue-50 rounded-lg text-blue-600"><svg class="w-5 h-5" fill="none"
+                                    stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z">
+                                    </path>
+                                </svg></span>
+                            <div>
+                                <p class="font-semibold">Private &amp; Group Options</p>
+                                <p class="text-xs text-gray-500">Customizable</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 text-gray-700">
+                            <span class="p-2 bg-blue-50 rounded-lg text-blue-600"><svg class="w-5 h-5" fill="none"
+                                    stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z">
+                                    </path>
+                                </svg></span>
+                            <div>
+                                <p class="font-semibold">Secure Payment</p>
+                                <p class="text-xs text-gray-500">100% Protected</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button (click)="bookNow()"
+                        class="w-full relative inline-flex items-center justify-center px-8 py-4 font-bold text-white transition-all duration-200 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-600 hover:shadow-xl hover:-translate-y-1 cursor-pointer hover:from-blue-700 hover:to-indigo-700">
+                        Proceed to Booking
+                    </button>
+                    <p class="text-xs text-center text-gray-400 mt-4">No hidden fees • Instant Confirmation</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
