@@ -19,6 +19,7 @@ export class LoginComponent {
   password = '';
   message = '';
   error = '';
+  isLoading = false;
 
   constructor(private authService: AuthService, private router: Router) {
     if (this.authService.getCurrentUser()) {
@@ -32,33 +33,65 @@ export class LoginComponent {
     this.message = '';
   }
 
-  submit() {
+  async submit() {
     this.error = '';
     this.message = '';
-    if (this.mode === 'register') {
-      if (!this.username.trim() || !this.email.trim() || !this.password.trim()) {
-        this.error = 'Please fill all fields.';
-        return;
+    this.isLoading = true;
+
+    try {
+      if (this.mode === 'register') {
+        if (!this.username.trim() || !this.email.trim() || !this.password.trim()) {
+          this.error = 'Please fill all fields.';
+          this.isLoading = false;
+          return;
+        }
+        const result = await this.authService.register({ username: this.username.trim(), email: this.email.trim(), password: this.password });
+        if (!result.success) {
+          this.error = result.message;
+          this.isLoading = false;
+          return;
+        }
+        this.message = 'Registration successful! Redirecting to booking...';
+        setTimeout(() => this.router.navigate(['/booking']), 1000);
+      } else {
+        if (!this.email.trim() || !this.password.trim()) {
+          this.error = 'Please enter your email and password.';
+          this.isLoading = false;
+          return;
+        }
+        const result = await this.authService.login(this.email.trim(), this.password);
+        if (!result.success) {
+          this.error = result.message;
+          this.isLoading = false;
+          return;
+        }
+        this.message = 'Login successful! Redirecting to booking...';
+        setTimeout(() => this.router.navigate(['/booking']), 1000);
       }
-      const result = this.authService.register({ username: this.username.trim(), email: this.email.trim(), password: this.password });
+    } finally {
+      if (!this.message) {
+        this.isLoading = false; // Only reset loading if no success message (not redirecting)
+      }
+    }
+  }
+
+  async loginWithGoogle() {
+    this.error = '';
+    this.message = '';
+    this.isLoading = true;
+    
+    try {
+      const result = await this.authService.loginWithGoogle();
       if (!result.success) {
         this.error = result.message;
+        this.isLoading = false;
         return;
       }
-      this.message = 'Registration successful! Redirecting to booking...';
+      this.message = 'Google Login successful! Redirecting...';
       setTimeout(() => this.router.navigate(['/booking']), 1000);
-    } else {
-      if (!this.email.trim() || !this.password.trim()) {
-        this.error = 'Please enter your email and password.';
-        return;
-      }
-      const result = this.authService.login(this.email.trim(), this.password);
-      if (!result.success) {
-        this.error = result.message;
-        return;
-      }
-      this.message = 'Login successful! Redirecting to booking...';
-      setTimeout(() => this.router.navigate(['/booking']), 1000);
+    } catch (e) {
+      this.error = 'An unexpected error occurred during Google sign-in.';
+      this.isLoading = false;
     }
   }
 }

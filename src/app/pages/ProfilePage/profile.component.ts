@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService, UserAccount } from '../../services/auth.service';
-import { BookingRequest } from '../../services/booking.service';
+import { BookingService, BookingRequest } from '../../services/booking.service';
 
 @Component({
   selector: 'app-profile',
@@ -15,23 +15,16 @@ export class ProfileComponent implements OnInit {
   currentUser: UserAccount | null = null;
   bookings: BookingRequest[] = [];
 
-  constructor(private authService: AuthService, private router: Router) {}
+  constructor(private authService: AuthService, private router: Router, private bookingService: BookingService) {}
 
-  ngOnInit() {
+  async ngOnInit() {
     this.currentUser = this.authService.getCurrentUser();
     if (!this.currentUser) {
       this.router.navigate(['/login']);
       return;
     }
 
-    const raw = localStorage.getItem('travelhub_bookings');
-    if (raw) {
-      try {
-        this.bookings = JSON.parse(raw);
-      } catch {
-        this.bookings = [];
-      }
-    }
+    this.bookings = await this.bookingService.getUserBookings(this.currentUser.uid);
   }
 
   get upcoming() {

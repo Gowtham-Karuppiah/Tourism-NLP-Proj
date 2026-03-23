@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
-import { delay } from 'rxjs/operators';
+import { Observable, from } from 'rxjs';
+import { getApp } from 'firebase/app';
+import { getFirestore, collection, addDoc, query, where, getDocs } from 'firebase/firestore';
 
 export interface BookingRequest {
   destinationId: number;
@@ -19,6 +20,7 @@ export interface BookingRequest {
   hotelOption?: string;
   totalAmount?: number;
   notes?: string;
+  userId?: string;
 }
 
 export interface BookingResponse {
@@ -30,17 +32,35 @@ export interface BookingResponse {
   providedIn: 'root'
 })
 export class BookingService {
-  private bookings: BookingRequest[] = [];
+  private db = getFirestore(getApp());
 
-  bookTour(booking: BookingRequest): Observable<BookingResponse> {
-    this.bookings.push({ ...booking });
-    return of({
-      success: true,
-      message: `Booking confirmed for ${booking.fullName}! We will contact you shortly.`
-    }).pipe(delay(800));
+  bookTour(booking: BookingRequest, userId: string): Observable<BookingResponse> {
+    booking.userId = userId;
+    const promise = addDoc(collection(this.db, 'bookings'), booking)
+      .then(() => ({
+        success: true,
+        message: `Booking confirmed for ${booking.fullName}! We will contact you shortly.`
+      }))
+      .catch((error) => ({
+        success: false,
+        message: 'Failed to save booking: ' + error.message
+      }));
+    return from(promise);
   }
 
-  getBookings(): BookingRequest[] {
-    return [...this.bookings];
+  async getUserBookings(userId: string): Promise<BookingRequest[]> {
+    try {
+      const q = query(collection(this.db, 'bookings'), where('userId', '==', userId));
+      const querySnapshot = await getDocs(q);
+      const userBookings: BookingRequest[] = [];
+      querySnapshot.forEach((doc) => {
+        userBookings.push(doc.data() as BookingRequest);
+      });
+      return userBookings;
+    } catch (error) {
+      console.error('Error fetching bookings:', error);
+      return [];
+    }
   }
 }
+

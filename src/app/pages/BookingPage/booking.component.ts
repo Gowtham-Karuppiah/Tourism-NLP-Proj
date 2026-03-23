@@ -169,13 +169,13 @@ export class BookingComponent implements OnInit {
     };
 
     this.isBooking = true;
-    this.bookingService.bookTour(payload).subscribe({
+    const userId = this.currentUser?.uid || '';
+    this.bookingService.bookTour(payload, userId).subscribe({
       next: (result: BookingResponse) => {
         this.isBooking = false;
         if (result.success) {
           this.bookingSuccess = result.message;
           this.bookingError = '';
-          this.saveBookingInStorage(payload);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         } else {
           this.bookingError = result.message;
@@ -190,16 +190,7 @@ export class BookingComponent implements OnInit {
     });
   }
 
-  saveBookingInStorage(payload: BookingRequest) {
-    const existing = localStorage.getItem('travelhub_bookings');
-    let bookings: BookingRequest[] = [];
-    if (existing) {
-      try { bookings = JSON.parse(existing) as BookingRequest[]; } catch { bookings = []; }
-    }
-    bookings.push({ ...payload, notes: payload.notes });
-    localStorage.setItem('travelhub_bookings', JSON.stringify(bookings));
-    localStorage.setItem('travelhub_booking_status', 'booked');
-  }
+  // Booking saved via Firestore in service
 
   goToLogin() {
     this.router.navigate(['/login']);

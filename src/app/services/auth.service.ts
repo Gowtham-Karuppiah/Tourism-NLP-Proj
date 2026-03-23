@@ -1,66 +1,80 @@
 import { Injectable } from '@angular/core';
+import { initializeApp, getApp, getApps } from 'firebase/app';
+import { 
+  getAuth, 
+  createUserWithEmailAndPassword, 
+  signInWithEmailAndPassword, 
+  signOut,
+  onAuthStateChanged,
+  signInWithPopup,
+  GoogleAuthProvider,
+  User 
+} from 'firebase/auth';
+import { environment } from '../../environments/environment';
 
 export interface UserAccount {
   username: string;
   email: string;
-  password: string;
+  uid: string;
 }
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private usersKey = 'travelhub_users';
-  private activeKey = 'travelhub_current_user';
+  private activeUser: UserAccount | null = null;
+  private app = !getApps().length ? initializeApp(environment.firebase) : getApp();
+  private auth = getAuth(this.app);
 
-  getRegisteredUsers(): UserAccount[] {
-    const data = localStorage.getItem(this.usersKey);
-    if (!data) return [];
+  constructor() {
+    onAuthStateChanged(this.auth, (user) => {
+      if (user) {
+        this.activeUser = {
+          username: user.displayName || 'User',
+          email: user.email || '',
+          uid: user.uid
+        };
+      } else {
+        this.activeUser = null;
+      }
+    });
+  }
+
+  async register(account: { username: string; email: string; password: string }): Promise<{ success: boolean; message: string }> {
     try {
-      return JSON.parse(data) as UserAccount[];
-    } catch {
-      return [];
+      await createUserWithEmailAndPassword(this.auth, account.email, account.password);
+      return { success: true, message: 'Registration successful.' };
+    } catch (error: any) {
+      if (error.code === 'auth/email-already-in-use') {
+        return { success: false, message: 'Email already registered. Please login.' };
+      }
+      return { success: false, message: error.message || 'Registration failed.' };
     }
   }
 
-  saveRegisteredUsers(users: UserAccount[]) {
-    localStorage.setItem(this.usersKey, JSON.stringify(users));
-  }
-
-  register(account: UserAccount): { success: boolean; message: string } {
-    const users = this.getRegisteredUsers();
-    if (users.some(u => u.email.toLowerCase() === account.email.toLowerCase())) {
-      return { success: false, message: 'Email already registered. Please login.' };
-    }
-    users.push(account);
-    this.saveRegisteredUsers(users);
-    this.setCurrentUser(account);
-    return { success: true, message: 'Registration successful.' };
-  }
-
-  login(email: string, password: string): { success: boolean; message: string } {
-    const users = this.getRegisteredUsers();
-    const user = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === password);
-    if (!user) {
+  async login(email: string, password: string): Promise<{ success: boolean; message: string }> {
+    try {
+      await signInWithEmailAndPassword(this.auth, email, password);
+      return { success: true, message: 'Login successful.' };
+    } catch (error: any) {
       return { success: false, message: 'Invalid email or password.' };
     }
-    this.setCurrentUser(user);
-    return { success: true, message: 'Login successful.' };
+  }
+
+  async loginWithGoogle(): Promise<{ success: boolean; message: string }> {
+    const provider = new GoogleAuthProvider();
+    try {
+      await signInWithPopup(this.auth, provider);
+      return { success: true, message: 'Google Login successful.' };
+    } catch (error: any) {
+      return { success: false, message: error.message || 'Google Login failed.' };
+    }
   }
 
   getCurrentUser(): UserAccount | null {
-    const data = localStorage.getItem(this.activeKey);
-    if (!data) return null;
-    try {
-      return JSON.parse(data) as UserAccount;
-    } catch {
-      return null;
-    }
+    return this.activeUser;
   }
 
-  setCurrentUser(user: UserAccount) {
-    localStorage.setItem(this.activeKey, JSON.stringify(user));
-  }
-
-  logout() {
-    localStorage.removeItem(this.activeKey);
+  async logout() {
+    await signOut(this.auth);
+    this.activeUser = null;
   }
 }
