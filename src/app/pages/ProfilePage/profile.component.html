@@ -23,7 +23,8 @@
             <p class="font-medium">{{ booking.destinationName }} • {{ booking.packageName }}</p>
             <p class="text-sm text-gray-500">Travel date: {{ booking.travelDate }}</p>
             <p class="text-sm text-gray-500">People: {{ booking.people }}</p>
-            <p class="text-sm text-gray-500">Status: <span class="text-green-600">Confirmed</span></p>
+            <p class="text-sm text-gray-500">Status: <span class="text-green-600">{{ booking.status || 'Confirmed' }}</span></p>
+            <p *ngIf="booking.paymentId" class="text-xs text-gray-500 mt-1">Payment ID: {{ booking.paymentId }}</p>
           </li>
         </ul>
       </div>
@@ -35,7 +36,8 @@
             <p class="font-medium">{{ booking.destinationName }} • {{ booking.packageName }}</p>
             <p class="text-sm text-gray-500">Travel date: {{ booking.travelDate }}</p>
             <p class="text-sm text-gray-500">People: {{ booking.people }}</p>
-            <p class="text-sm text-gray-500">Status: <span class="text-gray-600">Completed</span></p>
+            <p class="text-sm text-gray-500">Status: <span class="text-gray-600">{{ booking.status || 'Completed' }}</span></p>
+            <p *ngIf="booking.paymentId" class="text-xs text-gray-500 mt-1">Payment ID: {{ booking.paymentId }}</p>
           </li>
         </ul>
       </div>

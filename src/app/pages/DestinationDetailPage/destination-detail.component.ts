@@ -15,6 +15,7 @@ export class DestinationDetailComponent implements OnInit {
     destination: Destination | undefined;
     travelPackage: Package | undefined;
     itinerary: ItineraryDay[] = [];
+    routeErrorMessage = '';
 
     constructor(
         private route: ActivatedRoute,
@@ -25,17 +26,32 @@ export class DestinationDetailComponent implements OnInit {
 
     ngOnInit(): void {
         this.route.paramMap.subscribe(params => {
-            const destId = Number(params.get('destId'));
-            const pkgId = Number(params.get('pkgId'));
+            const rawDestId = params.get('destId') ?? params.get('id');
+            const rawPkgId = params.get('pkgId') ?? params.get('packageId');
+
+            let destId = Number(rawDestId);
+            let pkgId = Number(rawPkgId);
+
+            // Fallback parser for direct URL entries when param names differ.
+            if (!Number.isFinite(destId) || !Number.isFinite(pkgId)) {
+                const match = this.router.url.match(/\/destination\/(\d+)\/package\/(\d+)/);
+                if (match) {
+                    destId = Number(match[1]);
+                    pkgId = Number(match[2]);
+                }
+            }
 
             this.destination = this.destinationService.getDestinationById(destId);
             this.travelPackage = this.destinationService.getPackageById(destId, pkgId);
 
             if (!this.destination || !this.travelPackage) {
-                this.router.navigate(['/destinations']); // fallback
-            } else {
-                this.itinerary = this.buildItinerary(this.travelPackage);
+                this.itinerary = [];
+                this.routeErrorMessage = `Package not found for destination ${Number.isFinite(destId) ? destId : 'unknown'} and package ${Number.isFinite(pkgId) ? pkgId : 'unknown'}.`;
+                return;
             }
+
+            this.routeErrorMessage = '';
+            this.itinerary = this.buildItinerary(this.travelPackage);
         });
     }
 

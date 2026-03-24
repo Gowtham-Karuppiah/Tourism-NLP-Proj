@@ -2,9 +2,11 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { AuthService, UserAccount } from '../../services/auth.service';
-import { BookingService, BookingRequest, BookingResponse } from '../../services/booking.service';
+import { BookingService, BookingRequest } from '../../services/booking.service';
 import { DestinationService, Destination, Package } from '../../services/destination.service';
+import { PaymentService } from '../../services/payment.service';
 
 @Component({
   selector: 'app-booking',
@@ -54,7 +56,8 @@ export class BookingComponent implements OnInit {
     private router: Router,
     private authService: AuthService,
     private bookingService: BookingService,
-    private destinationService: DestinationService
+    private destinationService: DestinationService,
+    private paymentService: PaymentService
   ) { }
 
   ngOnInit() {
@@ -137,7 +140,7 @@ export class BookingComponent implements OnInit {
     return null;
   }
 
-  submitBooking() {
+  async submitBooking() {
     this.bookingError = '';
     this.bookingSuccess = '';
 
@@ -165,29 +168,91 @@ export class BookingComponent implements OnInit {
       dietaryReqs: this.bookingData.dietaryReqs.trim(),
       hotelOption: this.hotelOption,
       totalAmount: this.totalAmount,
-      notes: this.bookingData.notes.trim()
+      notes: this.bookingData.notes.trim(),
+      status: 'Pending'
     };
 
+    const user = this.currentUser;
+    if (!user) {
+      this.bookingError = 'User login required. Please login first.';
+      return;
+    }
+
     this.isBooking = true;
-    const userId = this.currentUser?.uid || '';
-    this.bookingService.bookTour(payload, userId).subscribe({
-      next: (result: BookingResponse) => {
-        this.isBooking = false;
-        if (result.success) {
-          this.bookingSuccess = result.message;
-          this.bookingError = '';
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        } else {
-          this.bookingError = result.message;
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-      },
-      error: () => {
-        this.isBooking = false;
-        this.bookingError = 'Booking failed due to network or service issue.';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    try {
+      const orderResponse = await firstValueFrom(this.paymentService.createOrder({
+        amount: Math.round(this.totalAmount * 100),
+        currency: 'INR',
+        receipt: `rcpt_${Date.now()}`,
+        booking: payload,
+        user
+      }));
+
+      if (!orderResponse?.success || !orderResponse.order?.id || !orderResponse.keyId) {
+        throw new Error('Unable to initialize payment. Please try again.');
       }
-    });
+
+      const checkoutResult = await this.paymentService.openCheckout({
+        key: orderResponse.keyId,
+        orderId: orderResponse.order.id,
+        amount: orderResponse.order.amount,
+        currency: orderResponse.order.currency,
+        name: 'TravelHub Tourism',
+        description: `${payload.destinationName} - ${payload.packageName}`,
+        prefill: {
+          name: payload.fullName,
+          email: payload.email,
+          contact: payload.phone
+        },
+        notes: {
+          destination: payload.destinationName,
+          package: payload.packageName,
+          travelDate: payload.travelDate,
+          people: String(payload.people)
+        }
+      });
+
+      if (checkoutResult.status !== 'success') {
+        this.bookingError = checkoutResult.message;
+        return;
+      }
+
+      const verificationResponse = await firstValueFrom(this.paymentService.verifyPayment({
+        ...checkoutResult.payload,
+        booking: payload,
+        user
+      }));
+
+      if (!verificationResponse.success) {
+        this.bookingError = verificationResponse.message || 'Payment verification failed.';
+        return;
+      }
+
+      const confirmedBooking: BookingRequest = verificationResponse.confirmedBooking || {
+        ...payload,
+        userId: user.uid,
+        status: 'Confirmed',
+        paymentId: checkoutResult.payload.razorpay_payment_id,
+        paymentOrderId: checkoutResult.payload.razorpay_order_id,
+        confirmedAt: new Date().toISOString()
+      };
+
+      await this.bookingService.cacheConfirmedBooking(confirmedBooking, user.uid);
+
+      this.bookingSuccess = 'Payment successful! Your booking is confirmed. Redirecting to profile...';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      setTimeout(() => {
+        this.router.navigate(['/profile']);
+      }, 1200);
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : 'Payment failed due to a network or service issue.';
+      this.bookingError = message;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } finally {
+      this.isBooking = false;
+    }
   }
 
   // Booking saved via Firestore in service

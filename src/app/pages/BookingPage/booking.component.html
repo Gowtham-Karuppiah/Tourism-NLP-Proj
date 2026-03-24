@@ -163,7 +163,7 @@
             class="w-full py-4 bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white text-lg font-extrabold rounded-2xl transition-all shadow-[0_8px_20px_rgb(99,102,241,0.3)] hover:shadow-[0_12px_25px_rgb(99,102,241,0.4)] hover:-translate-y-1 disabled:opacity-50 disabled:cursor-not-allowed">
             <div class="flex items-center justify-center gap-3">
               <svg *ngIf="isBooking" class="animate-spin h-6 w-6 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-              <span>{{ isBooking ? 'Processing Reservation...' : 'Complete Reservation' }}</span>
+              <span>{{ isBooking ? 'Processing Payment...' : 'Pay & Complete Reservation' }}</span>
             </div>
           </button>
         </div>
@@ -238,7 +238,7 @@
             <button (click)="submitBooking()" [disabled]="isBooking || !ensureUser()"
               class="hidden lg:flex w-full mt-7 py-4 bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white text-lg font-extrabold rounded-2xl transition-all shadow-[0_8px_20px_rgb(99,102,241,0.3)] hover:shadow-[0_12px_25px_rgb(99,102,241,0.4)] hover:-translate-y-1 disabled:opacity-50 disabled:shadow-none disabled:transform-none disabled:cursor-not-allowed items-center justify-center gap-3">
               <svg *ngIf="isBooking" class="animate-spin h-6 w-6 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-              <span>{{ isBooking ? 'Processing...' : 'Complete Reservation' }}</span>
+              <span>{{ isBooking ? 'Processing Payment...' : 'Pay & Complete Reservation' }}</span>
             </button>
             
             <div class="mt-5 flex items-center justify-center gap-2 text-indigo-400 font-bold text-[11px] uppercase tracking-wide">

@@ -1,9 +1,7 @@
-import { Component, OnInit, ViewChild, CUSTOM_ELEMENTS_SCHEMA, AfterViewInit } from '@angular/core';
+import { Component, OnInit, ViewChild, CUSTOM_ELEMENTS_SCHEMA, AfterViewInit, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { register } from 'swiper/element/bundle';
 import { RouterModule } from '@angular/router';
-
-register();
 
 interface Destination {
   id: number;
@@ -56,8 +54,8 @@ export class HomeComponent implements OnInit, AfterViewInit {
   experiences: Experience[] = [];
 
 
-  @ViewChild('swiperContainer') swiperContainer: any;
-  @ViewChild('testimonialSwiper') testimonialSwiper: any;
+  @ViewChild('swiperContainer', { read: ElementRef }) swiperContainer?: ElementRef<any>;
+  @ViewChild('testimonialSwiper', { read: ElementRef }) testimonialSwiper?: ElementRef<any>;
 
   destinations: Destination[] = [];
   testimonials: Testimonial[] = [];
@@ -226,11 +224,28 @@ export class HomeComponent implements OnInit, AfterViewInit {
 
   }
   ngAfterViewInit() {
-    this.initSwiper();
-    this.initTestimonialSwiper();
+    this.ensureSwiperElementsRegistered();
+    // Defer initialization until the view is fully painted and custom elements are upgraded.
+    queueMicrotask(() => {
+      this.initSwiper();
+      this.initTestimonialSwiper();
+    });
+  }
+
+  private ensureSwiperElementsRegistered() {
+    if (typeof customElements === 'undefined') {
+      return;
+    }
+
+    if (!customElements.get('swiper-container')) {
+      register();
+    }
   }
   private initTestimonialSwiper() {
-    const swiperEl = this.testimonialSwiper.nativeElement;
+    const swiperEl = this.testimonialSwiper?.nativeElement;
+    if (!swiperEl || typeof swiperEl.initialize !== 'function') {
+      return;
+    }
     
     const swiperParams = {
       slidesPerView: 1,
@@ -276,7 +291,10 @@ export class HomeComponent implements OnInit, AfterViewInit {
 
 
   private initSwiper() {
-    const swiperEl = this.swiperContainer.nativeElement;
+    const swiperEl = this.swiperContainer?.nativeElement;
+    if (!swiperEl || typeof swiperEl.initialize !== 'function') {
+      return;
+    }
     
     const swiperParams = {
       slidesPerView: 1,

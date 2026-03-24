@@ -1,5 +1,7 @@
 export const environment = {
   production: false,
+  paymentApiUrl: process.env['NG_APP_PAYMENT_API_URL'] || 'http://localhost:5000',
+  razorpayKeyId: process.env['NG_APP_RAZORPAY_KEY_ID'] || '',
   firebase: {
     apiKey: process.env['NG_APP_FIREBASE_API_KEY'] || '',
     authDomain: process.env['NG_APP_FIREBASE_AUTH_DOMAIN'] || '',
