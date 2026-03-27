@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { BookingRequest } from './booking.service';
@@ -137,15 +137,36 @@ export class PaymentService {
       try {
         return await firstValueFrom(this.http.post<T>(`${base}${path}`, payload));
       } catch (error) {
+        if (error instanceof HttpErrorResponse && error.status !== 0) {
+          throw new Error(this.getBackendErrorMessage(error));
+        }
+
         lastError = error;
       }
+    }
+
+    if (lastError instanceof HttpErrorResponse && lastError.status === 0) {
+      throw new Error('Payment backend is unreachable. Start backend with "npm run server:start" and ensure it is running on port 5001.');
     }
 
     if (lastError instanceof Error) {
       throw lastError;
     }
 
-    throw new Error('Payment backend is unreachable. Please ensure backend is running on port 5001.');
+    throw new Error('Payment service is currently unavailable. Please try again in a moment.');
+  }
+
+  private getBackendErrorMessage(error: HttpErrorResponse): string {
+    const backendMessage = error.error?.message;
+    if (typeof backendMessage === 'string' && backendMessage.trim()) {
+      return backendMessage;
+    }
+
+    if (error.status && error.statusText) {
+      return `Payment request failed (${error.status} ${error.statusText}).`;
+    }
+
+    return 'Payment request failed. Please try again.';
   }
 
   private getCandidateApiBases(): string[] {
